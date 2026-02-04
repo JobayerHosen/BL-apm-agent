@@ -1,7 +1,7 @@
 # BaruLagi – APM Implementation Plan
 
 **Memory Strategy:** Dynamic-MD
-**Last Modification:** Task 3.2 (Quality Process) completed - features/about/ reorganized with constants pattern
+**Last Modification:** Updated all routes to [locale] pattern; documented next-intl migration, Suspense data fetching, error handling utilities (git: 39642c7..adbfe41)
 **Project Overview:** Sustainable fashion marketplace Next.js application (BaruLagi) - migrating from Vite prototype to production-ready Next.js 16 App Router app with RSC-first architecture. Complete dev plan: Foundation, Layout, Marketing pages, Partner & Impact, Brands, Auth, Shared UI extraction, Product Catalog, Drops, Dashboard/Rewards, Cart/Checkout, Orders, Profile, Backend API Integration.
 
 ## Development Philosophy
@@ -38,14 +38,73 @@
 - Small, focused components; extract repeated patterns to `features/{domain}/components/`
 - Data fetching in `features/{domain}/services/*.server.ts` (outside `app/`)
 
-**next-intl Translation Rules (CRITICAL - Discovered in Task 4.2):**
+### Current Architecture Patterns (from git migration 39642c7..adbfe41)
 
-| Component Type       | Translation Method             | Location                        |
-| -------------------- | ------------------------------ | ------------------------------- |
-| **Server Component** | `getTranslations('namespace')` | `next-intl/server`              |
-| **Client Component** | `useTranslations('namespace')` | Local hook - **NOT from props** |
+**next-intl Internationalization (CRITICAL):**
 
-**Key Rule:** Translation functions from Server Components **CANNOT be passed as props** to Client Components. Client Components MUST use `useTranslations()` hook locally. This is a Next.js 16 + next-intl architectural boundary constraint.
+| Aspect | Pattern |
+|--------|---------|
+| **Route Structure** | ALL routes MUST be under `src/app/[locale]/` (NOT `src/app/`) |
+| **i18n Infrastructure** | `src/i18n/routing.ts`, `src/i18n/request.ts`, `src/i18n/config.ts` |
+| **Locale Middleware** | Removed — handled by next-intl routing |
+| **Translation Method** | Server: `getTranslations()` from `next-intl/server` |
+|  | Client: `useTranslations()` locally (NEVER from props) |
+
+**Server Data Fetching Pattern:**
+
+```typescript
+// 1. Service file with server-only directive
+// features/[feature]/services/*.server.ts
+import "server-only";
+
+export async function getData() {
+  // Fetch from API (internal or external)
+  return data;
+}
+
+// 2. Async wrapper component with Suspense
+async function Content() {
+  const t = await getTranslations('namespace');
+  const data = await getData();
+  return <Component data={data} translations={t} />;
+}
+
+export function ComponentWithSuspense() {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <Content />
+    </Suspense>
+  );
+}
+```
+
+**Error Handling Pattern (from `src/lib/utils.ts`):**
+
+| Utility | Purpose |
+|---------|---------|
+| `getMessage(error)` | Extract error messages from API responses |
+| `handleApiResponse<T>()` | Type-safe API response handler |
+| `setBackendFieldErrors(form, error)` | Set React Hook Form field errors |
+| `clearBackendFieldErrors(form)` | Clear form field errors before submission |
+
+**API Configuration Pattern:**
+
+| Type | URL Pattern | Environment Variable |
+|------|-------------|---------------------|
+| Internal Next.js API | Relative path `/api/*` | None |
+| External Backend API | `NEXT_PUBLIC_API_URL` | Required in `.env.local` |
+
+**TypeScript Type Organization:**
+
+- API types: `src/types/[domain].ts` (e.g., `product.ts`, `brands.ts`)
+- List responses: Use `PaginatedResponse<T>` (Django REST Framework format)
+- Import from centralized location
+
+**Component Structure Pattern:**
+
+1. **Presentation Component** — Receives props, renders UI
+2. **Async Wrapper** — Fetches data, passes props to presentation
+3. **Skeleton Component** — Loading state for Suspense fallback
 
 **Data Fetching Rules:**
 | Use case | Correct approach |
@@ -309,12 +368,12 @@ Build the core layout components used across all pages including Home/Landing. T
 
 **Objective:** Migrate Home/Landing page from prototype with hero section, metrics, and featured collections.
 
-**Output:** `app/(shop)/page.tsx` with hero, trust metrics, featured collections, and CTAs.
+**Output:** `app/[locale]/page.tsx` with hero, trust metrics, featured collections, and CTAs.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/HomePage.tsx` and `Landing2.tsx`. Create as Server Component. Use design tokens. **Depends on: Phase 1 Completion, Task 2.1, Task 2.2 Output**
 
 1. Analyze prototype HomePage and Landing2 components for hero section, metrics/trust badges, featured collections, promotional banners, CTAs
-2. Create `app/(shop)/page.tsx` as a Server Component - migrate key sections: hero with mission statement and CTAs, trust metrics (items sold, happy members, rating), featured products carousel, promo banners
+2. Create `app/[locale]/page.tsx` as a Server Component - migrate key sections: hero with mission statement and CTAs, trust metrics (items sold, happy members, rating), featured products carousel, promo banners
 3. Implement CTA buttons for "Shop Now" and "Submit Old Clothes" that link to appropriate pages
 4. Use design tokens for consistent styling, ensure responsive behavior for hero and grid layouts
 5. Verify page renders correctly, CTAs navigate to proper routes, and layout integrates with Navbar/Footer
@@ -359,7 +418,7 @@ Build the core layout components used across all pages including Home/Landing. T
    - `components/home/newsletter-form.tsx`
 
 4. **Create main page component:**
-   `app/(shop)/page.tsx` should
+   `app/[locale]/page.tsx` should
    - Import `getHomeData` from service
    - Call `getHomeData()` to fetch data
    - Render section components with data props
@@ -404,12 +463,12 @@ Migrate static content pages from prototype (About and Support sections). This p
 
 **Objective:** Migrate Our Story page from prototype to Next.js.
 
-**Output:** `app/(locale)/about/page.tsx` with hero, story timeline, mission, and values sections.
+**Output:** `app/[locale]/about/page.tsx` with hero, story timeline, mission, and values sections.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/OurStoryPage.tsx`. Create as Server Component. Use design tokens. **Depends on: Phase 2 Completion**
 
 1. Analyze `lab/prototypes/BaruLagi/src/components/OurStoryPage.tsx` for content structure, sections, images, and layout
-2. Create `app/(locale)/about/page.tsx` as a Server Component - extract page sections: hero, story timeline, mission, values
+2. Create `app/[locale]/about/page.tsx` as a Server Component - extract page sections: hero, story timeline, mission, values
 3. Migrate content from prototype - use design tokens for styling, ensure responsive behavior, optimize images
 4. Verify page renders correctly with proper navigation and links work
 
@@ -421,12 +480,12 @@ Migrate static content pages from prototype (About and Support sections). This p
 
 **Objective:** Migrate Quality Process page from prototype to Next.js.
 
-**Output:** `app/(marketing)/about/quality-process/page.tsx` with quality assurance content.
+**Output:** `app/[locale]/about/quality-process/page.tsx` with quality assurance content.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/QualityProcessPage.tsx`. Create as Server Component. **Depends on: Phase 2 Completion**
 
 1. Analyze `lab/prototypes/BaruLagi/src/components/QualityProcessPage.tsx` for content structure and quality process information
-2. Create `app/(marketing)/about/quality-process/page.tsx` as a Server Component - extract sections: hero, process steps, quality standards
+2. Create `app/[locale]/about/quality-process/page.tsx` as a Server Component - extract sections: hero, process steps, quality standards
 3. Migrate content from prototype - use design tokens, ensure responsive layout
 4. Verify page renders correctly and navigation works
 
@@ -434,12 +493,12 @@ Migrate static content pages from prototype (About and Support sections). This p
 
 **Objective:** Migrate FAQs page from prototype to Next.js with accordion functionality.
 
-**Output:** `app/(marketing)/support/faq/page.tsx` with accordion-style FAQ items.
+**Output:** `app/[locale]/support/faq/page.tsx` with accordion-style FAQ items.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/FAQsPage.tsx`. Use shadcn accordion. **Depends on: Phase 2 Completion**
 
 1. Analyze `lab/prototypes/BaruLagi/src/components/FAQsPage.tsx` for FAQ categories, questions, and answers
-2. Create `app/(marketing)/support/faq/page.tsx` as a Server Component - extract FAQ content by category
+2. Create `app/[locale]/support/faq/page.tsx` as a Server Component - extract FAQ content by category
 3. Use shadcn accordion component for FAQ items - may need Client Component wrapper for accordion state
 4. Verify page renders correctly and accordion expand/collapse works
 
@@ -447,12 +506,12 @@ Migrate static content pages from prototype (About and Support sections). This p
 
 **Objective:** Migrate Shipping info page from prototype to Next.js.
 
-**Output:** `app/(marketing)/support/shipping/page.tsx` with shipping policies and information.
+**Output:** `app/[locale]/support/shipping/page.tsx` with shipping policies and information.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/ShippingPage.tsx`. Create as Server Component. **Depends on: Phase 2 Completion**
 
 1. Analyze `lab/prototypes/BaruLagi/src/components/ShippingPage.tsx` for shipping policy content and structure
-2. Create `app/(marketing)/support/shipping/page.tsx` as a Server Component - extract sections: shipping options, delivery times, costs
+2. Create `app/[locale]/support/shipping/page.tsx` as a Server Component - extract sections: shipping options, delivery times, costs
 3. Migrate content from prototype - use design tokens for consistent styling
 4. Verify page renders correctly with proper formatting
 
@@ -460,12 +519,12 @@ Migrate static content pages from prototype (About and Support sections). This p
 
 **Objective:** Migrate Returns info page from prototype to Next.js.
 
-**Output:** `app/(marketing)/support/returns/page.tsx` with return policy content.
+**Output:** `app/[locale]/support/returns/page.tsx` with return policy content.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/ReturnsPage.tsx`. Create as Server Component. **Depends on: Phase 2 Completion**
 
 1. Analyze `lab/prototypes/BaruLagi/src/components/ReturnsPage.tsx` for return policy content and structure
-2. Create `app/(marketing)/support/returns/page.tsx` as a Server Component - extract sections: return conditions, process, refunds
+2. Create `app/[locale]/support/returns/page.tsx` as a Server Component - extract sections: return conditions, process, refunds
 3. Migrate content from prototype - use design tokens for consistent styling
 4. Verify page renders correctly with proper formatting
 
@@ -473,12 +532,12 @@ Migrate static content pages from prototype (About and Support sections). This p
 
 **Objective:** Migrate Contact page from prototype to Next.js with functional contact form.
 
-**Output:** `app/(marketing)/support/contact/page.tsx` with contact information and form.
+**Output:** `app/[locale]/support/contact/page.tsx` with contact information and form.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/ContactPage.tsx`. Use React Hook Form + Zod. **Depends on: Phase 2 Completion**
 
 1. Analyze `lab/prototypes/BaruLagi/src/components/ContactPage.tsx` for contact form fields, contact information, and layout
-2. Create `app/(marketing)/support/contact/page.tsx` as a Server Component - extract contact info section and form
+2. Create `app/[locale]/support/contact/page.tsx` as a Server Component - extract contact info section and form
 3. Create contact form using React Hook Form + Zod validation - fields: name, email, subject, message
 4. Create dummy API route `app/api/contact/route.ts` for form submission - return dummy success response
 5. Verify page renders correctly and form submission works with proper validation
@@ -496,13 +555,13 @@ Migrate Partner signup page and Impact page from prototype. This phase delivers 
 
 **Objective:** Migrate Partner page from prototype with signup form.
 
-**Output:** `app/(marketing)/partner/page.tsx` with partner benefits and signup form.
+**Output:** `app/[locale]/partner/page.tsx` with partner benefits and signup form.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/PartnerPage.tsx`. Use React Hook Form + Zod validation. **Depends on: Phase 2 Completion**
 
 1. Analyze prototype PartnerPage for content structure, partner benefits sections, signup form fields
 2. Create `app/api/partner/route.ts` - dummy API route for partner signup form submission
-3. Create `app/(marketing)/partner/page.tsx` as Server Component - extract sections: hero with CTA, benefits list, requirements, signup form. Breakdown page sections into smaller components.
+3. Create `app/[locale]/partner/page.tsx` as Server Component - extract sections: hero with CTA, benefits list, requirements, signup form. Breakdown page sections into smaller components.
 4. Implement signup form using React Hook Form + Zod validation - fields may include: business name, contact email, phone, business type, message
 5. Verify page renders correctly, form validation works, submission shows success message
 
@@ -514,13 +573,13 @@ Migrate Partner signup page and Impact page from prototype. This phase delivers 
 
 **Objective:** Migrate Impact page from prototype with environmental impact metrics.
 
-**Output:** `app/(marketing)/impact/page.tsx` with impact metrics display.
+**Output:** `app/[locale]/impact/page.tsx` with impact metrics display.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/ImpactPage.tsx`. Create impact API with dummy data. **Depends on: Phase 2 Completion**
 
 1. Analyze prototype ImpactPage for content structure and metrics sections
 2. Create `app/api/impact/route.ts` - dummy API returning impact metrics (waste diverted, water saved, CO2 reduced, items processed)
-3. Create `app/(marketing)/impact/page.tsx` as Server Component - fetch impact data from API, render sections with shadcn cards for metrics
+3. Create `app/[locale]/impact/page.tsx` as Server Component - fetch impact data from API, render sections with shadcn cards for metrics
 4. Use simple CSS-based displays for visualizing impact data
 5. Verify page renders correctly, impact metrics display properly
 
@@ -534,27 +593,27 @@ Migrate Brands listing and Brand profile pages from prototype. This phase delive
 
 **Objective:** Migrate Brands listing page from prototype.
 
-**Output:** `app/(shop)/brands/page.tsx` with brand cards grid.
+**Output:** `app/[locale]/brands/page.tsx` with brand cards grid.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/BrandsPage.tsx`. Create Server Component with API fetching. **Depends on: Phase 2 Completion**
 
 1. Analyze prototype BrandsPage for grid layout and brand card structure
 2. Create `app/api/brands/route.ts` - dummy API route returning array of brand objects with id, name, slug, logo, description, category, productCount, sustainabilityScore
 3. Create `features/brands/types.ts` - define Brand interface with all properties
-4. Create `app/(shop)/brands/page.tsx` as Server Component - fetch brands from API, render grid layout with brand cards
+4. Create `app/[locale]/brands/page.tsx` as Server Component - fetch brands from API, render grid layout with brand cards
 5. Verify page renders correctly with dummy data, brand cards display properly, responsive grid works
 
 ### Task 5.2 – Brand Details Page - Agent_Brands
 
 **Objective:** Migrate Brand details page from prototype.
 
-**Output:** `app/(shop)/brands/[id]/page.tsx` with brand profile and products.
+**Output:** `app/[locale]/brands/[id]/page.tsx` with brand profile and products.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/BrandPage.tsx`. Create Server Component with dynamic routing. **Depends on: Task 5.1 Output**
 
 1. Analyze prototype BrandPage for hero section, brand story layout, sustainability metrics, product grid structure
 2. Create `app/api/brands/[id]/route.ts` - dummy API route returning single brand with full details and related products array
-3. Create `app/(shop)/brands/[id]/page.tsx` as Server Component - fetch brand by id from API, render sections: hero with logo, brand story, sustainability metrics, featured products grid
+3. Create `app/[locale]/brands/[id]/page.tsx` as Server Component - fetch brand by id from API, render sections: hero with logo, brand story, sustainability metrics, featured products grid
 4. Add navigation back to brands listing page and links to product detail pages
 5. Verify page renders for different brand IDs, all sections display correctly, navigation works
 
@@ -676,14 +735,14 @@ Build the product catalog with filters, search, and product details. This phase 
 
 **Objective:** Migrate product catalog page with grid layout and TanStack Query data fetching.
 
-**Output:** `app/(shop)/products/page.tsx` with product grid and TanStack Query integration.
+**Output:** `app/[locale]/products/page.tsx` with product grid and TanStack Query integration.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/ShopPage.tsx` and `CategoryPage.tsx`. Use TanStack Query. RSC-first pattern. **Depends on: Task 8.1 Output, Phase 2 Completion**
 
 1. Analyze prototype ShopPage and CategoryPage for product grid layout, card display, pagination
 2. Set up TanStack Query provider - create `lib/fetch/client.ts` with QueryClient configuration
 3. Create `features/products/hooks/useProducts.ts` - TanStack Query for fetching products with pagination
-4. Create `app/(shop)/products/page.tsx` - Server Component rendering Client Component for product grid
+4. Create `app/[locale]/products/page.tsx` - Server Component rendering Client Component for product grid
 5. Verify page renders with dummy data, loading/error states work, pagination functions correctly
 
 ### Task 8.3 – Product Filtering - Agent_Catalog
@@ -704,27 +763,27 @@ Build the product catalog with filters, search, and product details. This phase 
 
 **Objective:** Implement search functionality with debounced input and search results page.
 
-**Output:** Search in Navbar and `app/(shop)/products/search/page.tsx` with TanStack Query.
+**Output:** Search in Navbar and `app/[locale]/products/search/page.tsx` with TanStack Query.
 
 **Guidance:** Analyze prototype SearchPage. Debounce input. URL state for search query. Extract shared SearchInput if needed. **Depends on: Task 8.1 Output, Phase 2 Completion**
 
 1. Analyze prototype SearchPage for search results layout, filter integration
 2. Create `features/products/hooks/useSearch.ts` - custom hook with debounced search input (300ms), URL state sync, TanStack Query
 3. Integrate search input into Navbar - wire to navigate to search results page on submit
-4. Create `app/(shop)/products/search/page.tsx` - search results page using TanStack Query with search query from URL
+4. Create `app/[locale]/products/search/page.tsx` - search results page using TanStack Query with search query from URL
 5. Update products API to support `q` search parameter - verify search debounces, results update, clear search resets
 
 ### Task 8.5 – Product Details Page - Agent_Catalog
 
 **Objective:** Migrate product details page with image gallery, product info, related products.
 
-**Output:** `app/(shop)/products/[id]/page.tsx` with complete product details and add to cart.
+**Output:** `app/[locale]/products/[id]/page.tsx` with complete product details and add to cart.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/ProductPage.tsx`. Dynamic route [id]. Image gallery with zoom. **Depends on: Task 8.1 Output, Phase 2 Completion**
 
 1. Analyze prototype ProductPage for structure: image gallery, info sections, badges, reviews, related products
 2. Create product details API route returning single product with full details and related products array
-3. Create `app/(shop)/products/[id]/page.tsx` - Server Component fetching product by id, rendering all sections
+3. Create `app/[locale]/products/[id]/page.tsx` - Server Component fetching product by id, rendering all sections
 4. Migrate sections: image gallery with zoom/lightbox, product info (title, price, description, size, condition), eco score badge, sustainability metrics, add to cart button, related products grid
 5. Verify page renders for different product IDs, image gallery zoom works, add to cart updates cart state, related products link correctly
 
@@ -738,13 +797,13 @@ Implement the drop-off wizard for users to submit old clothes. This phase builds
 
 **Objective:** Create drop-off wizard with item details, categorization, and drop method selection.
 
-**Output:** `app/(dashboard)/drops/submit/page.tsx` multi-step wizard, drop-off API routes.
+**Output:** `app/[locale]/dashboard/drops/submit/page.tsx` multi-step wizard, drop-off API routes.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/DropSubmission.tsx`. Multi-step form with progress indicator. Dummy APIs. **Depends on: Phase 6 Completion, Phase 2 Completion**
 
 1. Analyze prototype DropSubmission for wizard steps, form fields, progress indicator, coin estimation display
 2. Create drop-off API routes: `app/api/drops/estimate/route.ts`, `submit/route.ts` - return coin estimates, create drop submissions
-3. Create `app/(dashboard)/drops/submit/page.tsx` - multi-step wizard (item details → categories → drop method → confirm)
+3. Create `app/[locale]/dashboard/drops/submit/page.tsx` - multi-step wizard (item details → categories → drop method → confirm)
 4. Implement progress indicator (WizardProgress component from Phase 7), form validation (React Hook Form + Zod), coin estimation display
 5. Verify wizard steps progress correctly, coin estimates update based on inputs, submission creates drop record
 
@@ -752,14 +811,14 @@ Implement the drop-off wizard for users to submit old clothes. This phase builds
 
 **Objective:** Create drop tracking page showing submission status and timeline.
 
-**Output:** `app/(dashboard)/drops/page.tsx` with drop list, status timeline, and detail views.
+**Output:** `app/[locale]/dashboard/drops/page.tsx` with drop list, status timeline, and detail views.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/TrackingPage.tsx`. Server Component with API fetching. **Depends on: Task 9.1 Output, Phase 2 Completion**
 
 1. Analyze prototype TrackingPage for drop list layout, status badges, timeline display, audit log
 2. Create `app/api/drops/route.ts` and `app/api/drops/[id]/route.ts` - dummy APIs returning drop submissions with status history
-3. Create `app/(dashboard)/drops/page.tsx` - Server Component fetching user's drops, displaying cards with status, linking to detail pages
-4. Create `app/(dashboard)/drops/[id]/page.tsx` - drop detail with status timeline (waiting → in transit → sorting → completed), coin earnings, audit log
+3. Create `app/[locale]/dashboard/drops/page.tsx` - Server Component fetching user's drops, displaying cards with status, linking to detail pages
+4. Create `app/[locale]/dashboard/drops/[id]/page.tsx` - drop detail with status timeline (waiting → in transit → sorting → completed), coin earnings, audit log
 5. Verify pages render correctly with dummy data, status timeline displays progression, navigation works
 
 ---
@@ -772,13 +831,13 @@ Build member dashboard, Eco Coins wallet, and rewards system. This phase impleme
 
 **Objective:** Create member dashboard with transactions, achievements, and activity feed.
 
-**Output:** `app/(dashboard)/dashboard/page.tsx` with user stats, transactions, achievements.
+**Output:** `app/[locale]/dashboard/dashboard/page.tsx` with user stats, transactions, achievements.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/MemberDashboard.tsx`. Server Component with API fetching. **Depends on: Phase 6 Completion, Phase 2 Completion**
 
 1. Analyze prototype MemberDashboard for dashboard layout, stats sections, transaction history, achievements display
 2. Create dashboard API routes: `app/api/dashboard/stats/route.ts`, `transactions/route.ts`, `achievements/route.ts`
-3. Create `app/(dashboard)/dashboard/page.tsx` - Server Component fetching dashboard data, rendering sections: coin balance overview, transactions list, achievements, activity feed
+3. Create `app/[locale]/dashboard/dashboard/page.tsx` - Server Component fetching dashboard data, rendering sections: coin balance overview, transactions list, achievements, activity feed
 4. Implement transaction filtering (by type, date range) and achievement badges with progress indicators
 5. Verify dashboard renders correctly, data displays properly, filters work
 
@@ -786,13 +845,13 @@ Build member dashboard, Eco Coins wallet, and rewards system. This phase impleme
 
 **Objective:** Create rewards catalog with redeem functionality.
 
-**Output:** `app/(dashboard)/rewards/page.tsx` with rewards catalog.
+**Output:** `app/[locale]/dashboard/rewards/page.tsx` with rewards catalog.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/RewardsPage.tsx`. Catalog with redeem functionality. **Depends on: Task 10.1 Output, Phase 2 Completion**
 
 1. Analyze prototype RewardsPage for rewards catalog layout and redemption flow
 2. Create rewards API routes: `app/api/rewards/catalog/route.ts`, `redeem/route.ts`
-3. Create `app/(dashboard)/rewards/page.tsx` - Server Component fetching rewards catalog, displaying available rewards (vouchers, credits, products) with coin costs
+3. Create `app/[locale]/dashboard/rewards/page.tsx` - Server Component fetching rewards catalog, displaying available rewards (vouchers, credits, products) with coin costs
 4. Implement redeem functionality - clicking redeem deducts coins and adds reward to user's vouchers
 5. Verify rewards catalog displays correctly, redemption updates coin balance, success message shows
 
@@ -800,12 +859,12 @@ Build member dashboard, Eco Coins wallet, and rewards system. This phase impleme
 
 **Objective:** Create voucher management page showing user's vouchers.
 
-**Output:** `app/(dashboard)/vouchers/page.tsx` with user vouchers list.
+**Output:** `app/[locale]/dashboard/vouchers/page.tsx` with user vouchers list.
 
 **Guidance:** Based on rewards catalog structure. Show active, expired, and used vouchers. **Depends on: Task 10.2 Output**
 
 1. Create `app/api/vouchers/route.ts` - dummy API returning user's vouchers with status (active, expired, used)
-2. Create `app/(dashboard)/vouchers/page.tsx` - Server Component fetching user's vouchers, displaying in organized sections
+2. Create `app/[locale]/dashboard/vouchers/page.tsx` - Server Component fetching user's vouchers, displaying in organized sections
 3. Show voucher details: code, discount type, value, expiry date, status
 4. Add ability to copy voucher code for active vouchers
 5. Verify vouchers display correctly with proper status indicators, copy functionality works
@@ -834,13 +893,13 @@ Implement shopping cart, wishlist, and multi-step checkout flow. This phase buil
 
 **Objective:** Create wishlist functionality with add/remove capabilities.
 
-**Output:** `app/(shop)/favourites/page.tsx` with product grid and remove functionality.
+**Output:** `app/[locale]/favourites/page.tsx` with product grid and remove functionality.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/FavouritesPage.tsx`. Use Zustand store or API. **Depends on: Phase 1 Completion (Zustand), Phase 8 Completion (products), Phase 2 Completion**
 
 1. Analyze prototype FavouritesPage for wishlist layout and item display
 2. Create wishlist API route: `app/api/favorites/route.ts` for add/remove/list operations
-3. Create `app/(shop)/favourites/page.tsx` as Server Component - fetching favorites, displaying product grid with remove functionality
+3. Create `app/[locale]/favourites/page.tsx` as Server Component - fetching favorites, displaying product grid with remove functionality
 4. Add "Add to Wishlist" button on product detail pages (Task 8.5)
 5. Verify wishlist operations work, items persist, add/remove functionality works correctly
 
@@ -848,16 +907,16 @@ Implement shopping cart, wishlist, and multi-step checkout flow. This phase buil
 
 **Objective:** Create multi-step checkout flow with shipping, delivery, payment, and review.
 
-**Output:** `app/(cart)/checkout/[step]/page.tsx` for shipping, delivery, payment, review steps.
+**Output:** `app/[locale]/cart/checkout/[step]/page.tsx` for shipping, delivery, payment, review steps.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/CheckoutPage.tsx`. Multi-step with progress indicator. Dummy APIs. **Depends on: Task 11.1 Output, Phase 2 Completion, Phase 10.2 Completion (for coin redemption)**
 
 1. Analyze prototype CheckoutPage for checkout steps, form fields, progress indicator, order summary
 2. Create checkout API routes: `app/api/checkout/validate-step/route.ts`, `submit-order/route.ts` - dummy validation and order creation
-3. Create `app/(cart)/checkout/shipping/page.tsx` - address selection or new address form (React Hook Form + Zod)
-4. Create `app/(cart)/checkout/delivery/page.tsx` - courier selection, delivery options with pricing
-5. Create `app/(cart)/checkout/payment/page.tsx` - payment method selection, coin redemption option
-6. Create `app/(cart)/checkout/review/page.tsx` - order summary, all details review, place order button
+3. Create `app/[locale]/cart/checkout/shipping/page.tsx` - address selection or new address form (React Hook Form + Zod)
+4. Create `app/[locale]/cart/checkout/delivery/page.tsx` - courier selection, delivery options with pricing
+5. Create `app/[locale]/cart/checkout/payment/page.tsx` - payment method selection, coin redemption option
+6. Create `app/[locale]/cart/checkout/review/page.tsx` - order summary, all details review, place order button
 7. Verify multi-step flow works, progress indicator updates, form validation works, order creation succeeds, navigation to order confirmation
 
 ---
@@ -870,13 +929,13 @@ Implement order history, order details, and order tracking functionality. This p
 
 **Objective:** Create order history page showing user's orders.
 
-**Output:** `app/(dashboard)/orders/page.tsx` with order list and status.
+**Output:** `app/[locale]/dashboard/orders/page.tsx` with order list and status.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/OrdersPage.tsx`. Server Component with API fetching. **Depends on: Phase 11.3 Completion, Phase 2 Completion**
 
 1. Analyze prototype OrdersPage for order list layout, order card structure
 2. Create orders API route: `app/api/orders/route.ts` - returning user's orders with status, items, tracking
-3. Create `app/(dashboard)/orders/page.tsx` - Server Component fetching orders, displaying cards with order number, date, status, total, actions
+3. Create `app/[locale]/dashboard/orders/page.tsx` - Server Component fetching orders, displaying cards with order number, date, status, total, actions
 4. Add filtering and sorting options for orders
 5. Verify order list displays correctly, filters work, order cards link to detail pages
 
@@ -884,13 +943,13 @@ Implement order history, order details, and order tracking functionality. This p
 
 **Objective:** Create order details page with tracking information.
 
-**Output:** `app/(dashboard)/orders/[id]/page.tsx` with complete order information.
+**Output:** `app/[locale]/dashboard/orders/[id]/page.tsx` with complete order information.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/OrderConfirmationPage.tsx`. Server Component with API fetching. **Depends on: Task 12.1 Output**
 
 1. Analyze prototype OrderConfirmationPage for order details sections
 2. Create orders API route: `app/api/orders/[id]/route.ts` - returning order details with items, shipping, tracking
-3. Create `app/(dashboard)/orders/[id]/page.tsx` - Server Component fetching order details, displaying order info, items, shipping details, progress timeline
+3. Create `app/[locale]/dashboard/orders/[id]/page.tsx` - Server Component fetching order details, displaying order info, items, shipping details, progress timeline
 4. Add actions for reorder, contact support
 5. Verify order details display correctly, timeline shows order progress, actions work
 
@@ -918,13 +977,13 @@ Implement user profile, address book, and account settings functionality. This p
 
 **Objective:** Create profile page with editable user info and address book management.
 
-**Output:** `app/(dashboard)/profile/page.tsx` with profile editing and address book CRUD operations.
+**Output:** `app/[locale]/dashboard/profile/page.tsx` with profile editing and address book CRUD operations.
 
 **Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/ProfilePage.tsx`. React Hook Form + Zod. API integration. **Depends on: Phase 6 Completion, Phase 2 Completion**
 
 1. Analyze prototype ProfilePage for profile sections, editable fields, address book layout
 2. Create profile API routes: `app/api/profile/route.ts`, `addresses/route.ts`, `addresses/[id]/route.ts` - dummy endpoints for profile and address CRUD
-3. Create `app/(dashboard)/profile/page.tsx` - Server Component fetching profile data and addresses, displaying editable profile section (name, photo, contact) and address book
+3. Create `app/[locale]/dashboard/profile/page.tsx` - Server Component fetching profile data and addresses, displaying editable profile section (name, photo, contact) and address book
 4. Implement profile editing form with React Hook Form + Zod - fields for name, email, phone, avatar upload
 5. Implement address book CRUD - list addresses, add new address form (React Hook Form + Zod), edit/delete actions
 6. Verify profile loads correctly, editing updates profile data, address book operations work, changes persist
@@ -933,12 +992,12 @@ Implement user profile, address book, and account settings functionality. This p
 
 **Objective:** Create account settings page with preferences and security settings.
 
-**Output:** `app/(dashboard)/settings/page.tsx` with notification preferences and security options.
+**Output:** `app/[locale]/dashboard/settings/page.tsx` with notification preferences and security options.
 
 **Guidance:** Based on common account settings patterns. Toggle switches for preferences. Password change form. **Depends on: Task 13.1 Output, Phase 2 Completion**
 
 1. Create account settings API route: `app/api/settings/route.ts` - dummy endpoint for saving preferences
-2. Create `app/(dashboard)/settings/page.tsx` - Server Component with settings sections: notification preferences (email, push, SMS), language preference, privacy settings
+2. Create `app/[locale]/dashboard/settings/page.tsx` - Server Component with settings sections: notification preferences (email, push, SMS), language preference, privacy settings
 3. Implement settings forms with toggle switches, dropdowns, and save functionality - use React Hook Form + Zod where appropriate
 4. Add password change section with current password, new password, confirmation fields
 5. Verify settings load correctly, changes save, password change works, language preference updates UI
