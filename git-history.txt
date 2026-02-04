@@ -1,0 +1,67 @@
+Git Commit History
+=================
+
+Hash         | Date                | Time     | Message
+-------------|---------------------|----------|--------------------------------------------------
+adbfe41      | 2026-02-04          | 14:05:19 | fix: Api url missing issue (HEAD -> release/v1.0.0, origin/release/v1.0.0)
+526c8ad      | 2026-02-04          | 01:01:00 | Merge pull request #10 from findit-id/feat/partner-apply
+37500cf      | 2026-02-04          | 00:59:48 | feat: Add error handling for forms (origin/feat/partner-apply, feat/partner-apply)
+02bed64      | 2026-02-03          | 22:38:46 | feat: Partner application form api integration
+ee2d2bb      | 2026-02-03          | 22:37:34 | On feat/home-newsletter: partner-apply (refs/stash)
+c706f8f      | 2026-02-03          | 22:37:34 | index on feat/home-newsletter: 9294b1c feat: Newsletter api integration
+e3624ef      | 2026-02-03          | 22:36:49 | Merge pull request #9 from findit-id/feat/home-newsletter
+9294b1c      | 2026-02-03          | 18:47:00 | feat: Newsletter api integration (origin/feat/home-newsletter, feat/home-newsletter)
+b308b5b      | 2026-02-03          | 15:49:49 | Merge pull request #8 from findit-id/feat/home-page-api-integration
+15149d1      | 2026-02-03          | 04:09:37 | feat: home page Featured products and Brands api integration (origin/feat/home-page-api-integration, feat/home-page-api-integration)
+1b6ad33      | 2026-02-03          | 02:04:51 | Merge branch 'release/v1.0.0' into staging (origin/staging, staging)
+4f495d6      | 2026-02-03          | 02:03:38 | Use backend api for featured products.
+f6e2b6b      | 2026-02-03          | 01:56:54 | Merge pull request #7 from findit-id/release/v1.0.0
+92b2df6      | 2026-02-03          | 01:52:46 | add docker compose file for local development
+fb32765      | 2026-02-02          | 21:56:11 | refactor: Move translation fetch to section components.
+ad93a47      | 2026-02-02          | 21:56:11 | feat: Add skeleton for home page lists.
+06cef2b      | 2026-02-02          | 19:07:48 | Change NODE_ENV to production in dockerfile (stagin-origin-bcp)
+47b7ed7      | 2026-02-02          | 17:17:47 | feat: updated entrypoint scripts
+515b5a6      | 2026-02-02          | 17:19:23 | Merge branch 'staging' of github.com-findit:findit-id/barulagi into staging (staging-bcp)
+cbd5fcb      | 2026-02-02          | 17:17:47 | feat: updated entrypoint scripts
+8d3e986      | 2026-02-02          | 15:13:30 | Merge pull request #6 from findit-id/release/v1.0.0
+0623c32      | 2026-02-02          | 15:12:57 | Update api-urls.ts
+f0d6892      | 2026-02-02          | 02:52:01 | add .env file
+ed27c53      | 2026-02-02          | 02:45:31 | feat: Add url based translation
+9038651      | 2026-01-31          | 14:23:55 | chore: update docker file
+26fe27f      | 2026-01-31          | 14:18:41 | chore: update dockerfile and added entrypoint
+0a7e314      | 2026-01-31          | 13:57:04 | feat: dockefile and github workflow added
+6d3b527      | 2026-01-30          | 17:08:42 | Merge pull request #5 from findit-id/dev
+39642c7      | 2026-01-30          | 16:53:57 | Merge pull request #4 from findit-id/feat/about-quality-process-page (origin/dev, dev)
+f63c1e4      | 2026-01-30          | 16:51:02 | refactor: Move `/impact`  to `/about/impact` (origin/feat/about-quality-process-page, feat/about-quality-process-page)
+5236cf0      | 2026-01-30          | 15:05:58 | refactor: Move our story components to 'features/about/our-story'
+834efa4      | 2026-01-30          | 14:59:38 | feat: Add about 'Quality Process' page
+24a1e52      | 2026-01-29          | 23:33:51 | feat: Link footer sustainability menu to impact page
+8a37cdf      | 2026-01-29          | 01:56:28 | Merge pull request #3 from findit-id/feat/about-our-story
+9489204      | 2026-01-29          | 01:55:14 | feat: Add 'Our Story' about page (origin/feat/about-our-story, feat/about-our-story)
+984cebc      | 2026-01-21          | 01:50:52 | Merge pull request #2 from findit-id/feat/partner
+4cc3c51      | 2026-01-21          | 01:50:09 | feat: Add 'Partner with us' page (origin/feat/partner, feat/partner)
+313a6db      | 2026-01-21          | 01:48:38 | Merge pull request #1 from findit-id/feat/impact-page
+ca0ae1d      | 2026-01-17          | 02:59:14 | feat: Add Impact page (origin/feat/impact-page, feat/impact-page)
+c0dd98d      | 2026-01-16          | 20:07:33 | Merge branch 'dev'
+5159f97      | 2026-01-16          | 20:07:09 | Merge branch 'feat/home-page' into dev
+a571169      | 2026-01-16          | 20:06:48 | fix: Fix broken HowItWork section (origin/feat/home-page, feat/home-page)
+caaa49c      | 2026-01-16          | 19:40:48 | Merge branch 'dev'
+ad2e747      | 2026-01-16          | 19:31:27 | Merge branch 'feat/home-page'
+5eedca2      | 2026-01-16          | 19:28:58 | refactor: Refactor home page following next.js 16 best practices.
+5a77eaf      | 2026-01-16          | 15:18:07 | feat: Implement home page UIs
+6e40e98      | 2026-01-16          | 15:17:19 | Merge feat/app-layout into main
+41b97c3      | 2026-01-15          | 02:40:41 | feat: Add mobile nav bar. (origin/feat/app-layout, feat/app-layout)
+b473092      | 2026-01-15          | 00:29:12 | feat: Add Avatar Menu
+75ed1fb      | 2026-01-14          | 23:35:35 | feat: Add footer component
+40aff94      | 2026-01-14          | 22:17:44 | feat: Add Navbar component
+d33635c      | 2026-01-14          | 08:23:36 | Add internationalization with next-intl
+6f445a3      | 2026-01-14          | 06:43:38 | Implement clean feature-based file structure
+09e84c0      | 2026-01-14          | 05:54:57 | configure zustand stores
+74f6c60      | 2026-01-14          | 05:21:57 | Add dummy APIs with api routes
+2a501df      | 2026-01-14          | 05:04:47 | Lint and formatting
+b1db03c      | 2026-01-14          | 05:04:30 | configure Eslint and prettier
+41539f7      | 2026-01-14          | 04:48:57 | configure shad-cn
+7c8ddf3      | 2026-01-14          | 04:44:27 | Add initial design tokens
+3511412      | 2026-01-14          | 04:29:32 | install initial dependencies
+c58c38b      | 2026-01-14          | 01:23:10 | Add project file structure doc.
+b4ca492      | 2026-01-08          | 18:01:07 | Initial commit from Create Next App (origin/main, main)
