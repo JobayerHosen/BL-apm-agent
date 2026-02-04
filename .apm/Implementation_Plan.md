@@ -1,7 +1,7 @@
 # BaruLagi – APM Implementation Plan
 
 **Memory Strategy:** Dynamic-MD
-**Last Modification:** Updated all routes to [locale] pattern; documented next-intl migration, Suspense data fetching, error handling utilities (git: 39642c7..adbfe41)
+**Last Modification:** Task 3.4 (Shipping) completed - options, timeline table, process flow, translated content; Phase 3 now 4/6 complete
 **Project Overview:** Sustainable fashion marketplace Next.js application (BaruLagi) - migrating from Vite prototype to production-ready Next.js 16 App Router app with RSC-first architecture. Complete dev plan: Foundation, Layout, Marketing pages, Partner & Impact, Brands, Auth, Shared UI extraction, Product Catalog, Drops, Dashboard/Rewards, Cart/Checkout, Orders, Profile, Backend API Integration.
 
 ## Development Philosophy
@@ -489,7 +489,11 @@ Migrate static content pages from prototype (About and Support sections). This p
 3. Migrate content from prototype - use design tokens, ensure responsive layout
 4. Verify page renders correctly and navigation works
 
-### Task 3.3 – Support Pages (FAQs) - Agent_Support
+### Task 3.3 – Support Pages (FAQs) - Agent_Support ✓
+
+**Status:** COMPLETED (2026-02-04)
+**Agent:** Agent_Support
+**Note:** Created shadcn/ui Accordion, zustand store for debounced search (300ms), FAQ content translated to EN/ID, smooth animations
 
 **Objective:** Migrate FAQs page from prototype to Next.js with accordion functionality.
 
@@ -502,7 +506,11 @@ Migrate static content pages from prototype (About and Support sections). This p
 3. Use shadcn accordion component for FAQ items - may need Client Component wrapper for accordion state
 4. Verify page renders correctly and accordion expand/collapse works
 
-### Task 3.4 – Support Pages (Shipping) - Agent_Support
+### Task 3.4 – Support Pages (Shipping) - Agent_Support ✓
+
+**Status:** COMPLETED (2026-02-05)
+**Agent:** Agent_Support
+**Note:** 7 section components created; fixed framer-motion import error; shipping options, timeline table, process flow implemented; translated to EN/ID
 
 **Objective:** Migrate Shipping info page from prototype to Next.js.
 
