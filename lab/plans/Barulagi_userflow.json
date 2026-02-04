@@ -1,0 +1,215 @@
+{
+  "node": "Landing / Home Page",
+  "type": "screen",
+  "branches": [
+    {
+      "trigger": "Impact",
+      "node": "Impact Dashboard",
+      "branches": [
+        {
+          "trigger": "Share Impact",
+          "node": "Share Impact Page"
+        }
+      ]
+    },
+    {
+      "trigger": "Submit Old Clothes",
+      "node": "Drop-off Wizard",
+      "branches": [
+        {
+          "trigger": "Step 1",
+          "node": "Step 1: Item Details",
+          "branches": [
+            {
+              "trigger": "Step 2",
+              "node": "Step 2: Categorize Items",
+              "branches": [
+                {
+                  "trigger": "Step 3",
+                  "node": "Step 3: Choose Method",
+                  "branches": [
+                    {
+                      "trigger": "Confirm",
+                      "node": "Step 3: Drop Method & Confirm",
+                      "branches": [
+                        {
+                          "trigger": "Submit",
+                          "node": "Drop Submission Tracking",
+                          "branches": [
+                            {
+                              "trigger": "Track Status",
+                              "node": "Drop Progress Timeline"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trigger": "Profile",
+      "node": "User Profile & Settings",
+      "branches": [
+        {
+          "trigger": "Manage Addresses",
+          "node": "Address Book"
+        },
+        {
+          "trigger": "Edit Info",
+          "node": "Edit Profile",
+          "branches": [
+            {
+              "trigger": "View Achievements",
+              "node": "Achievements"
+            }
+          ]
+        },
+        {
+          "trigger": "Coin Activity",
+          "node": "Eco Coins Dashboard",
+          "note": "Connects to Eco Coins flow"
+        },
+        {
+          "trigger": "Drop History",
+          "node": "Order History",
+          "branches": [
+            {
+              "trigger": "View Details",
+              "node": "Order Detail & Tracking",
+              "branches": [
+                {
+                  "trigger": "Cancel / Return Request",
+                  "node": "Return / Cancel Flow"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trigger": "Eco Coins Wallet",
+      "node": "Eco Coins Dashboard",
+      "branches": [
+        {
+          "trigger": "Refer & Earn",
+          "node": "Referral Page"
+        },
+        {
+          "trigger": "Browse Rewards",
+          "node": "Rewards Catalogue",
+          "branches": [
+            {
+              "trigger": "Redeem Reward",
+              "node": "My Vouchers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trigger": "Help Center",
+      "node": "Support Hub",
+      "branches": [
+        {
+          "trigger": "Support Center",
+          "node": "Support Center",
+          "branches": [
+            {
+              "trigger": "Contact Support",
+              "node": "Support Chat / Ticket"
+            }
+          ]
+        },
+        {
+          "trigger": "FAQ",
+          "node": "FAQs & Guides",
+          "branches": [
+            {
+              "trigger": "Browse Rewards (Cross-link)",
+              "node": "Rewards Catalogue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trigger": "Shop Now",
+      "node": "Shop Hub",
+      "branches": [
+        {
+          "trigger": "Wishlist",
+          "node": "Wishlist",
+          "branches": [
+            {
+              "trigger": "Add to Cart",
+              "node": "Cart Panel"
+            }
+          ]
+        },
+        {
+          "trigger": "Sort / Filter",
+          "node": "Product Catalog",
+          "branches": [
+            {
+              "trigger": "View Product",
+              "node": "Product Details Page",
+              "branches": [
+                {
+                  "trigger": "Add to Cart",
+                  "node": "Cart Panel",
+                  "branches": [
+                    {
+                      "trigger": "Checkout",
+                      "node": "Checkout Flow",
+                      "branches": [
+                        {
+                          "trigger": "Place Order",
+                          "node": "Order Confirmation Page",
+                          "branches": [
+                            {
+                              "trigger": "View Order",
+                              "node": "Order History",
+                              "branches": [
+                                {
+                                  "trigger": "View Details",
+                                  "node": "Order Detail & Tracking",
+                                  "branches": [
+                                    {
+                                      "trigger": "Cancel / Return Request",
+                                      "node": "Return / Cancel Flow"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trigger": "Blog & Stories",
+      "node": "Content & Community",
+      "branches": [
+        {
+          "trigger": "Read Article",
+          "node": "Blog Article"
+        }
+      ]
+    }
+  ]
+}
