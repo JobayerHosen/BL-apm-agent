@@ -1,7 +1,7 @@
 # BaruLagi – APM Implementation Plan
 
 **Memory Strategy:** Dynamic-MD
-**Last Modification:** Task 3.4 (Shipping) completed - options, timeline table, process flow, translated content; Phase 3 now 4/6 complete
+**Last Modification:** Task 3.5 (Returns) completed - AlertCard component (CVA), policy, eligibility, process flow, translated content; Phase 3 now 5/6 complete
 **Project Overview:** Sustainable fashion marketplace Next.js application (BaruLagi) - migrating from Vite prototype to production-ready Next.js 16 App Router app with RSC-first architecture. Complete dev plan: Foundation, Layout, Marketing pages, Partner & Impact, Brands, Auth, Shared UI extraction, Product Catalog, Drops, Dashboard/Rewards, Cart/Checkout, Orders, Profile, Backend API Integration.
 
 ## Development Philosophy
@@ -523,7 +523,11 @@ Migrate static content pages from prototype (About and Support sections). This p
 3. Migrate content from prototype - use design tokens for consistent styling
 4. Verify page renders correctly with proper formatting
 
-### Task 3.5 – Support Pages (Returns) - Agent_Support
+### Task 3.5 – Support Pages (Returns) - Agent_Support ✓
+
+**Status:** COMPLETED (2026-02-05)
+**Agent:** Agent_Support
+**Note:** Created reusable AlertCard component (CVA variants: success/danger); fixed ShippingInfoCards translation path; used canonical Tailwind classes (bg-linear-to-*); all content translated
 
 **Objective:** Migrate Returns info page from prototype to Next.js.
 
