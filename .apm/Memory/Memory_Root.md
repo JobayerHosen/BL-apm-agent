@@ -41,3 +41,72 @@
 - i18n routing: Using `localePrefix: 'never'` with cookie-based locale detection - same URLs for both languages, locale stored in cookie + localStorage
 
 ---
+
+## Phase 2 – Layout System Summary
+
+**Status:** ✅ Completed (2026-01-14)
+**Agent:** Agent_Layout (all 6 tasks)
+**Manager:** Instance 2 → Instance 3 (handover after Phase 2)
+
+**Outcome:** Built complete layout system with Navbar, Footer, Avatar Menu, Mobile Navigation, and Home/Landing page. All layout components integrated into root layout with proper semantic HTML structure.
+
+**Key Deliverables:**
+- Navbar with navigation links, logo, search/cart triggers, auth-aware rendering (Login/Avatar)
+- Footer with company info, quick links, customer service sections, social media icons
+- Avatar Menu dropdown (Client Component) with user actions: Profile, Orders, Drops, Eco Coins, Logout
+- MobileNav with Sheet drawer component and hamburger menu trigger
+- Root layout integration with Navbar, Footer, proper spacing and semantic HTML
+- Home/Landing page with hero, trust metrics, featured collections, CTAs
+- Dummy APIs created for featured products and brands
+
+**Memory Logs:**
+- [Task 2.1 - Navbar](Phase_02_Layout_System/Task_2_1_Navbar.md)
+- [Task 2.2 - Footer](Phase_02_Layout_System/Task_2_2_Footer.md)
+- [Task 2.3 - Avatar Menu](Phase_02_Layout_System/Task_2_3_Avatar_Menu.md)
+- [Task 2.4 - Mobile Navigation](Phase_02_Layout_System/Task_2_4_Mobile_Navigation.md)
+- [Task 2.5 - Root Layout Integration](Phase_02_Layout_System/Task_2_5_Root_Layout_Integration.md)
+- [Task 2.6 - Home/Landing Page](Phase_02_Layout_System/Task_2_6_Home_Landing_Page.md)
+
+**Important Decisions:**
+- tailwindcss-animate plugin added to globals.css for Radix UI animations
+- Dummy APIs created for featured products and brands (to be replaced in Phase 14)
+- Constants pattern established for data-driven content
+
+---
+
+## Phase 3 – Marketing Pages Summary
+
+**Status:** ✅ Completed (2026-02-05)
+**Agent:** Agent_About (Tasks 3.1-3.2), Agent_Support (Tasks 3.3-3.6)
+**Manager:** Instance 7 → Instance 8 (handover during Task 3.3)
+
+**Outcome:** Migrated all static content marketing pages from prototype: About pages (Our Story, Quality Process) and Support pages (FAQs, Shipping, Returns, Contact). All pages follow modular section component pattern with full English/Indonesian translations.
+
+**Key Deliverables:**
+- About/Our Story page with timeline, mission, and values sections
+- About/Quality Process page with process steps and quality standards
+- Support/FAQs page with accordion, search filtering (zustand + 300ms debounce), 20 FAQs across 5 categories
+- Support/Shipping page with options, timeline table, process flow, 4 info cards
+- Support/Returns page with policy, eligibility (AlertCard CVA variants), process flow, refund info
+- Support/Contact page with React Hook Form + Zod validation, dummy API route, 8 section components
+- Reusable components: Timeline (compound pattern), AlertCard (CVA variants)
+- All content translated to EN/ID with ~500+ translation keys added
+
+**Memory Logs:**
+- [Task 3.1 - Our Story](Phase_03_Marketing_Pages/Task_3.1_Our_Story.md)
+- [Task 3.2 - Quality Process](Phase_03_Marketing_Pages/Task_3_2_Quality_Process.md)
+- [Task 3.3 - FAQs](Phase_03_Marketing_Pages/Task_3_3_FAQs.md)
+- [Task 3.4 - Shipping](Phase_03_Marketing_Pages/Task_3_4_Shipping.md)
+- [Task 3.5 - Returns](Phase_03_Marketing_Pages/Task_3_5_Returns.md)
+- [Task 3.6 - Contact](Phase_03_Marketing_Pages/Task_3_6_Contact.md)
+
+**Important Decisions:**
+- Constants pattern preferred over API fetching for static content
+- Framer Motion import: `import { motion } from 'framer-motion'` (NOT `motion/react`)
+- shadcn Accordion: exact prototype version `@radix-ui/react-accordion@1.2.3` required
+- Canonical Tailwind v4 classes: `bg-linear-to-*` (NOT `bg-gradient-to-*`), `shrink-0`
+- AlertCard component created with CVA variants (success/danger) for reusable status cards
+- Zod schema extracted to `features/support/schema.ts` for form validation
+- All translations stored in locale files; Server uses `getTranslations()`, Client uses `useTranslations()` locally
+
+---

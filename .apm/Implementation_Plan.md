@@ -1,7 +1,7 @@
 # BaruLagi – APM Implementation Plan
 
 **Memory Strategy:** Dynamic-MD
-**Last Modification:** Task 3.5 (Returns) completed - AlertCard component (CVA), policy, eligibility, process flow, translated content; Phase 3 now 5/6 complete
+**Last Modification:** Task 3.6 (Contact) completed - form with React Hook Form + Zod, dummy API route, full translations; Phase 3 COMPLETE (6/6)
 **Project Overview:** Sustainable fashion marketplace Next.js application (BaruLagi) - migrating from Vite prototype to production-ready Next.js 16 App Router app with RSC-first architecture. Complete dev plan: Foundation, Layout, Marketing pages, Partner & Impact, Brands, Auth, Shared UI extraction, Product Catalog, Drops, Dashboard/Rewards, Cart/Checkout, Orders, Profile, Backend API Integration.
 
 ## Development Philosophy
@@ -42,13 +42,13 @@
 
 **next-intl Internationalization (CRITICAL):**
 
-| Aspect | Pattern |
-|--------|---------|
-| **Route Structure** | ALL routes MUST be under `src/app/[locale]/` (NOT `src/app/`) |
+| Aspect                  | Pattern                                                            |
+| ----------------------- | ------------------------------------------------------------------ |
+| **Route Structure**     | ALL routes MUST be under `src/app/[locale]/` (NOT `src/app/`)      |
 | **i18n Infrastructure** | `src/i18n/routing.ts`, `src/i18n/request.ts`, `src/i18n/config.ts` |
-| **Locale Middleware** | Removed — handled by next-intl routing |
-| **Translation Method** | Server: `getTranslations()` from `next-intl/server` |
-|  | Client: `useTranslations()` locally (NEVER from props) |
+| **Locale Middleware**   | Removed — handled by next-intl routing                             |
+| **Translation Method**  | Server: `getTranslations()` from `next-intl/server`                |
+|                         | Client: `useTranslations()` locally (NEVER from props)             |
 
 **Server Data Fetching Pattern:**
 
@@ -80,19 +80,19 @@ export function ComponentWithSuspense() {
 
 **Error Handling Pattern (from `src/lib/utils.ts`):**
 
-| Utility | Purpose |
-|---------|---------|
-| `getMessage(error)` | Extract error messages from API responses |
-| `handleApiResponse<T>()` | Type-safe API response handler |
-| `setBackendFieldErrors(form, error)` | Set React Hook Form field errors |
-| `clearBackendFieldErrors(form)` | Clear form field errors before submission |
+| Utility                              | Purpose                                   |
+| ------------------------------------ | ----------------------------------------- |
+| `getMessage(error)`                  | Extract error messages from API responses |
+| `handleApiResponse<T>()`             | Type-safe API response handler            |
+| `setBackendFieldErrors(form, error)` | Set React Hook Form field errors          |
+| `clearBackendFieldErrors(form)`      | Clear form field errors before submission |
 
 **API Configuration Pattern:**
 
-| Type | URL Pattern | Environment Variable |
-|------|-------------|---------------------|
-| Internal Next.js API | Relative path `/api/*` | None |
-| External Backend API | `NEXT_PUBLIC_API_URL` | Required in `.env.local` |
+| Type                 | URL Pattern            | Environment Variable     |
+| -------------------- | ---------------------- | ------------------------ |
+| Internal Next.js API | Relative path `/api/*` | None                     |
+| External Backend API | `NEXT_PUBLIC_API_URL`  | Required in `.env.local` |
 
 **TypeScript Type Organization:**
 
@@ -527,7 +527,7 @@ Migrate static content pages from prototype (About and Support sections). This p
 
 **Status:** COMPLETED (2026-02-05)
 **Agent:** Agent_Support
-**Note:** Created reusable AlertCard component (CVA variants: success/danger); fixed ShippingInfoCards translation path; used canonical Tailwind classes (bg-linear-to-*); all content translated
+**Note:** Created reusable AlertCard component (CVA variants: success/danger); fixed ShippingInfoCards translation path; used canonical Tailwind classes (bg-linear-to-\*); all content translated
 
 **Objective:** Migrate Returns info page from prototype to Next.js.
 
@@ -540,19 +540,26 @@ Migrate static content pages from prototype (About and Support sections). This p
 3. Migrate content from prototype - use design tokens for consistent styling
 4. Verify page renders correctly with proper formatting
 
-### Task 3.6 – Support Pages (Contact) - Agent_Support
+### Task 3.6 – Support Pages (Contact) - Agent_Support ✓
+
+**Status:** COMPLETED (2026-02-05)
+**Agent:** Agent_Support
+**Note:** Contact form with React Hook Form + Zod; 8 section components; dummy API route; Zod schema extracted to schema.ts; full translations; Phase 3 COMPLETE
 
 **Objective:** Migrate Contact page from prototype to Next.js with functional contact form.
 
 **Output:** `app/[locale]/support/contact/page.tsx` with contact information and form.
 
-**Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/ContactPage.tsx`. Use React Hook Form + Zod. **Depends on: Phase 2 Completion**
+**Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/ContactPage.tsx`. Use React Hook Form + Zod.
+ref: src\features\partner\components\PartnerSignupForm.tsx
+**Depends on: Phase 2 Completion**
 
 1. Analyze `lab/prototypes/BaruLagi/src/components/ContactPage.tsx` for contact form fields, contact information, and layout
 2. Create `app/[locale]/support/contact/page.tsx` as a Server Component - extract contact info section and form
 3. Create contact form using React Hook Form + Zod validation - fields: name, email, subject, message
 4. Create dummy API route `app/api/contact/route.ts` for form submission - return dummy success response
-5. Verify page renders correctly and form submission works with proper validation
+5. Use constants file for contacts, etc.
+6. Verify page renders correctly and form submission works with proper validation
 
 ---
 
