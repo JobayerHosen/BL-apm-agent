@@ -110,3 +110,30 @@
 - All translations stored in locale files; Server uses `getTranslations()`, Client uses `useTranslations()` locally
 
 ---
+
+## Phase 4 – Partner & Impact Pages Summary
+
+**Status:** ✅ Completed (2026-01-28)
+**Agent:** Agent_Partner (both tasks)
+
+**Outcome:** Migrated Partner signup page and Impact page from prototype with modular Client Components, Framer Motion animations, next-intl translations, React Hook Form + Zod validation. Discovered critical next-intl architectural pattern for Server/Client Component boundaries.
+
+**Key Deliverables:**
+- Partner signup page with 6 section components (Hero, Stats, Why Partner, Benefits Grid, CTA, Signup Form)
+- React Hook Form + Zod validation schema extracted to `features/partner/schema.ts`
+- Partner dummy API route with toast notifications (Sonner)
+- Impact page with 8 section components (Hero, Environmental Impact, Cities, Community, Fashion Heritage, Circular Pillars, Growth, CTA)
+- Fixed visual mismatches based on user feedback (card borders, input styles, title formatting with line breaks)
+- Full English/Indonesian translations with ~150+ new translation keys
+
+**Memory Logs:**
+- [Task 4.1 - Partner Page](Phase_04_Partner_Impact/Task_4_1_Partner_Page.md)
+- [Task 4.2 - Impact Page](Phase_04_Partner_Impact/Task_4_2_Impact_Page.md)
+
+**Important Decisions:**
+- **CRITICAL ARCHITECTURAL DISCOVERY:** Server Components using `getTranslations()` cannot pass translation functions as props to Client Components. Client Components **must** use `useTranslations()` hook locally. This applies to all future implementations.
+- Constants pattern maintained for static content
+- Framer Motion import: `import { motion } from 'framer-motion'` (NOT `motion/react`)
+- Zod schema extraction pattern: `features/[domain]/schema.ts` for form validation
+
+---

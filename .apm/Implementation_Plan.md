@@ -1,7 +1,7 @@
 # BaruLagi – APM Implementation Plan
 
 **Memory Strategy:** Dynamic-MD
-**Last Modification:** Task 3.6 (Contact) completed - form with React Hook Form + Zod, dummy API route, full translations; Phase 3 COMPLETE (6/6)
+**Last Modification:** Merged Tasks 8.1 and 8.2 into single Task 8.1 (Product API, Types & Listing Page); Phase 8 now 4 tasks
 **Project Overview:** Sustainable fashion marketplace Next.js application (BaruLagi) - migrating from Vite prototype to production-ready Next.js 16 App Router app with RSC-first architecture. Complete dev plan: Foundation, Layout, Marketing pages, Partner & Impact, Brands, Auth, Shared UI extraction, Product Catalog, Drops, Dashboard/Rewards, Cart/Checkout, Orders, Profile, Backend API Integration.
 
 ## Development Philosophy
@@ -736,41 +736,32 @@ Extract and create reusable UI components based on prototype patterns. This phas
 
 Build the product catalog with filters, search, and product details. This phase implements TanStack Query for client-side data fetching, advanced filter state management, and search functionality, establishing the core e-commerce patterns for the application.
 
-### Task 8.1 – Product API & Types - Agent_Catalog
+### Task 8.1 – Product API, Types & Listing Page - Agent_Catalog
 
-**Objective:** Create product API routes with dummy data and TypeScript types.
+**Objective:** Create product API routes with dummy data, TypeScript types, TanStack Query setup, and migrate product catalog page.
 
-**Output:** Product API routes, product TypeScript types, dummy product data.
+**Output:** Product API routes, product TypeScript types, dummy product data, TanStack Query provider, products listing page.
 
-**Guidance:** Create comprehensive product types. Generate varied dummy data. Support filtering/sorting query params. **Depends on: Phase 1 Completion**
+**Guidance:** Create comprehensive product types. Generate varied dummy data. Set up TanStack Query. Analyze `lab/prototypes/BaruLagi/src/components/WomenShopPage.tsx` and `MenShopPage.tsx`. **Depends on: Phase 1 Completion, Phase 2 Completion**
 
-1. Create `features/products/types.ts` - define Product, ProductFilter, ProductSort interfaces with all properties
+1. Use `types\product.ts` - define Product, ProductFilter, ProductSort interfaces with all properties
 2. Create `app/api/products/route.ts` - GET endpoint returning array of products with optional filtering/sorting query parameters
 3. Create `app/api/products/[id]/route.ts` - GET endpoint for single product details with related products
 4. Generate dummy product data (20-30 products) with variety: categories, brands, price ranges, conditions, eco scores
-5. Verify API routes return correct data types and filtering/sorting work
+5. Set up TanStack Query provider - create `lib/fetch/client.ts` with QueryClient configuration
+6. Keep all query keys and query options in one file `lib/fetch/query.ts` file.
+7. Create `features/products/hooks/useProducts.ts` - TanStack Query for fetching products with pagination (load more)
+8. Create `app/[locale]/products/page.tsx` - Server Component rendering Client Component for paginated product grid, filter, sort, and search bar
+9. Verify API routes return correct data types, page renders with dummy data, loading/error states work, pagination functions correctly
+10. Create re-usable product card
 
-### Task 8.2 – Product Listing - Agent_Catalog
-
-**Objective:** Migrate product catalog page with grid layout and TanStack Query data fetching.
-
-**Output:** `app/[locale]/products/page.tsx` with product grid and TanStack Query integration.
-
-**Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/ShopPage.tsx` and `CategoryPage.tsx`. Use TanStack Query. RSC-first pattern. **Depends on: Task 8.1 Output, Phase 2 Completion**
-
-1. Analyze prototype ShopPage and CategoryPage for product grid layout, card display, pagination
-2. Set up TanStack Query provider - create `lib/fetch/client.ts` with QueryClient configuration
-3. Create `features/products/hooks/useProducts.ts` - TanStack Query for fetching products with pagination
-4. Create `app/[locale]/products/page.tsx` - Server Component rendering Client Component for product grid
-5. Verify page renders with dummy data, loading/error states work, pagination functions correctly
-
-### Task 8.3 – Product Filtering - Agent_Catalog
+### Task 8.2 – Product Filtering - Agent_Catalog
 
 **Objective:** Add filtering functionality to product catalog with URL state sync.
 
 **Output:** Enhanced product listing page with filters, sort options, and URL state management.
 
-**Guidance:** Use TanStack Query for client-side filtering. Implement URL sync for shareable filtered URLs. **Depends on: Task 8.2 Output**
+**Guidance:** Use TanStack Query for client-side filtering. Implement URL sync for shareable filtered URLs. **Depends on: Task 8.1 Output**
 
 1. Create `features/products/hooks/useProductFilters.ts` - filter state management with URL sync
 2. Implement filters: category, price range, condition, brand, eco score, size
@@ -778,7 +769,7 @@ Build the product catalog with filters, search, and product details. This phase 
 4. Integrate filters with product grid - update URL when filters change, restore filters from URL on page load
 5. Verify filters work correctly, URL updates with filter state, shareable URLs work, filters reset properly
 
-### Task 8.4 – Search Functionality - Agent_Catalog
+### Task 8.3 – Search Functionality - Agent_Catalog
 
 **Objective:** Implement search functionality with debounced input and search results page.
 
@@ -792,7 +783,7 @@ Build the product catalog with filters, search, and product details. This phase 
 4. Create `app/[locale]/products/search/page.tsx` - search results page using TanStack Query with search query from URL
 5. Update products API to support `q` search parameter - verify search debounces, results update, clear search resets
 
-### Task 8.5 – Product Details Page - Agent_Catalog
+### Task 8.4 – Product Details Page - Agent_Catalog
 
 **Objective:** Migrate product details page with image gallery, product info, related products.
 
@@ -1078,14 +1069,14 @@ Replace all dummy API implementations with real backend API calls. This phase wi
 | **Agent_Brands**    | 5      | 2          | Brands listing, Brand details pages                                     |
 | **Agent_Auth**      | 6      | 3          | NextAuth, Auth modal, Protected routes, Session management              |
 | **Agent_SharedUI**  | 7      | 3          | Shared UI components extraction (filters, tabs, cards, modals, forms)   |
-| **Agent_Catalog**   | 8      | 5          | Product API, listing, filtering, search, details                        |
+| **Agent_Catalog**   | 8      | 4          | Product API/types/listing (combined), filtering, search, details        |
 | **Agent_Drops**     | 9      | 2          | Drop-off wizard, Drop tracking                                          |
 | **Agent_Dashboard** | 10     | 3          | Member dashboard, Rewards catalog, Vouchers management                  |
 | **Agent_Cart**      | 11     | 3          | Cart, Wishlist, Checkout flow                                           |
 | **Agent_Orders**    | 12     | 3          | Orders list, Order details, Cancel/Return                               |
 | **Agent_Profile**   | 13     | 2          | Profile editing, Address book, Account settings                         |
 
-**Total:** 14 Phases, 14 Agents, 51 Tasks (Phase 14 tasks added dynamically)
+**Total:** 14 Phases, 14 Agents, 50 Tasks (Phase 14 tasks added dynamically)
 
 ---
 
