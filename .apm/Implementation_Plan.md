@@ -1,7 +1,7 @@
 # BaruLagi – APM Implementation Plan
 
 **Memory Strategy:** Dynamic-MD
-**Last Modification:** Merged Tasks 8.1 and 8.2 into single Task 8.1 (Product API, Types & Listing Page); Phase 8 now 4 tasks
+**Last Modification:** Restructured Phase 8 tasks: 8.1 (UI only), 8.2 (API + TanStack Query), 8.3 (Search), 8.4 (Details)
 **Project Overview:** Sustainable fashion marketplace Next.js application (BaruLagi) - migrating from Vite prototype to production-ready Next.js 16 App Router app with RSC-first architecture. Complete dev plan: Foundation, Layout, Marketing pages, Partner & Impact, Brands, Auth, Shared UI extraction, Product Catalog, Drops, Dashboard/Rewards, Cart/Checkout, Orders, Profile, Backend API Integration.
 
 ## Development Philosophy
@@ -736,52 +736,68 @@ Extract and create reusable UI components based on prototype patterns. This phas
 
 Build the product catalog with filters, search, and product details. This phase implements TanStack Query for client-side data fetching, advanced filter state management, and search functionality, establishing the core e-commerce patterns for the application.
 
-### Task 8.1 – Product API, Types & Listing Page - Agent_Catalog
+### Task 8.1 – Products Page UI - Agent_Catalog
 
-**Objective:** Create product API routes with dummy data, TypeScript types, TanStack Query setup, and migrate product catalog page.
+**Objective:** Build complete products page UI exactly matching prototype with types, translations, small component structure, and URL state management for filters/search/sort with debounce.
 
-**Output:** Product API routes, product TypeScript types, dummy product data, TanStack Query provider, products listing page.
+**Output:** Products listing page with clean component structure, TypeScript types, translations, URL-synced filters/sort/search (debounced).
 
-**Guidance:** Create comprehensive product types. Generate varied dummy data. Set up TanStack Query. Analyze `lab/prototypes/BaruLagi/src/components/WomenShopPage.tsx` and `MenShopPage.tsx`. **Depends on: Phase 1 Completion, Phase 2 Completion**
+**Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/WomenShopPage.tsx` and `MenShopPage.tsx`. Two files show how title renders differently based on gender filter. Focus on UI only - use static placeholder data for now (API integration in Task 8.2). **Depends on: Phase 1 Completion, Phase 2 Completion**
 
-1. Use `types\product.ts` - define Product, ProductFilter, ProductSort interfaces with all properties
-2. Create `app/api/products/route.ts` - GET endpoint returning array of products with optional filtering/sorting query parameters
-3. Create `app/api/products/[id]/route.ts` - GET endpoint for single product details with related products
-4. Generate dummy product data (20-30 products) with variety: categories, brands, price ranges, conditions, eco scores
-5. Set up TanStack Query provider - create `lib/fetch/client.ts` with QueryClient configuration
-6. Keep all query keys and query options in one file `lib/fetch/query.ts` file.
-7. Create `features/products/hooks/useProducts.ts` - TanStack Query for fetching products with pagination (load more)
-8. Create `app/[locale]/products/page.tsx` - Server Component rendering Client Component for paginated product grid, filter, sort, and search bar
-9. Verify API routes return correct data types, page renders with dummy data, loading/error states work, pagination functions correctly
-10. Create re-usable product card
+1. **Types:** Use/extend `types/product.ts` - Product, ProductFilter, ProductSort interfaces
+2. **Translations:** Add `products` namespace to `src/i18n/locales/en.json` and `id.json`
+3. **Components:** Create small, focused components in `features/products/components/`:
+   - `ProductCard.tsx` - Reusable product card with image, price, badges
+   - `ProductsGrid.tsx` - Product grid layout
+   - `ProductsFilters.tsx` - Filter sidebar/panel (category, price, condition, brand, eco score, size)
+   - `ProductsSort.tsx` - Sort dropdown
+   - `ProductsSearchBar.tsx` - Search input
+   - `ProductsHeader.tsx` - Page title that changes based on filter (Men/Women/All)
+4. **Page:** Create `app/[locale]/products/page.tsx` - Clean Server Component composing all section components
+5. **URL State:** Filters, sort, search must reflect in URL with debounce (300ms)
+   - Use `useSearchParams` and `useRouter` for URL sync
+   - Debounce filter/search changes before updating URL
+6. Verify UI matches prototype exactly, responsive layout works, URL state syncs correctly
 
-### Task 8.2 – Product Filtering - Agent_Catalog
+### Task 8.2 – Products API & TanStack Query - Agent_Catalog
 
-**Objective:** Add filtering functionality to product catalog with URL state sync.
+**Objective:** Create dummy product APIs and implement TanStack Query with infinite scroll pagination.
 
-**Output:** Enhanced product listing page with filters, sort options, and URL state management.
+**Output:** Dummy product API routes, TanStack Query setup, infinite scroll product loading.
 
-**Guidance:** Use TanStack Query for client-side filtering. Implement URL sync for shareable filtered URLs. **Depends on: Task 8.1 Output**
+**Guidance:** Follow `docs/TANSTACK_QUERY.md` for query keys, options, and infinite scroll patterns. **Depends on: Task 8.1 Output**
 
-1. Create `features/products/hooks/useProductFilters.ts` - filter state management with URL sync
-2. Implement filters: category, price range, condition, brand, eco score, size
-3. Add sorting options: price (low/high), new arrivals, sustainability score
-4. Integrate filters with product grid - update URL when filters change, restore filters from URL on page load
-5. Verify filters work correctly, URL updates with filter state, shareable URLs work, filters reset properly
+1. **Dummy API Routes:**
+   - `app/api/products/route.ts` - GET with filtering/sorting/pagination support
+   - `app/api/products/[id]/route.ts` - Single product with related products
+   - Generate 20-30 dummy products with variety (categories, brands, prices, conditions, eco scores, sizes)
+2. **TanStack Query Setup:**
+   - Create `lib/fetch/client.ts` - QueryClient configuration (if not exists)
+   - Create `features/products/products.keys.ts` - Query keys factory
+   - Create `features/products/products.queries.ts` - Query options factory with `infiniteQueryOptions`
+3. **Infinite Scroll:**
+   - Implement `useInfiniteQuery` with pagination
+   - Add IntersectionObserver for auto-load on scroll
+   - Show loading skeleton during fetch
+4. **Integration:**
+   - Connect Task 8.1 UI components to TanStack Query hooks
+   - Pass filter/sort/search params from URL to query
+5. Verify infinite scroll works, filters update query correctly, loading states display properly
 
-### Task 8.3 – Search Functionality - Agent_Catalog
+### Task 8.3 – Search Page - Agent_Catalog
 
 **Objective:** Implement search functionality with debounced input and search results page.
 
 **Output:** Search in Navbar and `app/[locale]/products/search/page.tsx` with TanStack Query.
 
-**Guidance:** Analyze prototype SearchPage. Debounce input. URL state for search query. Extract shared SearchInput if needed. **Depends on: Task 8.1 Output, Phase 2 Completion**
+**Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/SearchPage.tsx`. Debounce input. URL state for search query. Reuse components from Task 8.1. **Depends on: Task 8.1, Task 8.2 Output, Phase 2 Completion**
 
-1. Analyze prototype SearchPage for search results layout, filter integration
-2. Create `features/products/hooks/useSearch.ts` - custom hook with debounced search input (300ms), URL state sync, TanStack Query
-3. Integrate search input into Navbar - wire to navigate to search results page on submit
-4. Create `app/[locale]/products/search/page.tsx` - search results page using TanStack Query with search query from URL
-5. Update products API to support `q` search parameter - verify search debounces, results update, clear search resets
+1. Analyze prototype SearchPage for search results layout
+2. Update products API to support `q` search parameter
+3. Create `features/products/hooks/useSearch.ts` - custom hook with debounced search (300ms), URL state sync, TanStack Query
+4. Create `app/[locale]/products/search/page.tsx` - search results page reusing ProductCard and ProductsGrid
+5. Integrate search input in Navbar - navigate to search page on submit
+6. Verify search debounces, results update, clear search resets
 
 ### Task 8.4 – Product Details Page - Agent_Catalog
 
@@ -789,7 +805,7 @@ Build the product catalog with filters, search, and product details. This phase 
 
 **Output:** `app/[locale]/products/[id]/page.tsx` with complete product details and add to cart.
 
-**Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/ProductPage.tsx`. Dynamic route [id]. Image gallery with zoom. **Depends on: Task 8.1 Output, Phase 2 Completion**
+**Guidance:** Analyze `lab/prototypes/BaruLagi/src/components/ProductPage.tsx`. Dynamic route [id]. Image gallery with zoom. **Depends on: Task 8.1, Task 8.2 Output, Phase 2 Completion**
 
 1. Analyze prototype ProductPage for structure: image gallery, info sections, badges, reviews, related products
 2. Create product details API route returning single product with full details and related products array
