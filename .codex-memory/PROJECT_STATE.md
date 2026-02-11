@@ -9,10 +9,20 @@ Last updated: 2026-02-11
   - About: Our Story, Quality Process
   - Support: FAQ, Shipping, Returns, Contact
 - Partner and Impact pages implemented with modular sections and translations.
+- Product Catalog Task 8.1 (UI layer) implemented:
+  - `features/products` types/constants/components/hooks created
+  - URL-synced filters/search/sort with debounce
+  - `/[locale]/products` page now renders prototype-matched catalog UI
+- Product Catalog Task 8.2 implemented:
+  - `src/app/api/products/route.ts` supports filtering, sorting, pagination, and color facets
+  - `src/app/api/products/[id]/route.ts` returns detail + related products
+  - Product dataset expanded to 20+ entries in `src/features/products/constants.ts`
+  - TanStack Query provider wired in `src/app/[locale]/layout.tsx` via `src/components/common/QueryProvider.tsx`
+  - Query modules added: `src/features/products/products.keys.ts`, `src/features/products/products.queries.ts`, `src/features/products/services/products.api.ts`
+  - Catalog switched from static in-memory filtering to `useInfiniteQuery` with infinite scroll
 
 ## Verified Incomplete / Placeholder
 - Product catalog pages:
-  - `src/app/[locale]/(shop)/products/page.tsx`
   - `src/app/[locale]/(shop)/products/search/page.tsx`
   - `src/app/[locale]/(shop)/products/[id]/page.tsx`
 - Brands pages:
@@ -51,4 +61,4 @@ Last updated: 2026-02-11
 
 ## Build/Lint Baseline
 - `npm run build`: PASS
-- `npm run lint`: FAIL (1 error, warnings)
+- `npm run lint`: PASS (warnings remain)

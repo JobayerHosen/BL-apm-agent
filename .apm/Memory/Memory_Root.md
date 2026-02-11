@@ -4,6 +4,32 @@
 
 ---
 
+## Phase 8 - Product Catalog & Search (Progress Update)
+
+**Status:** In Progress (2026-02-11)
+**Latest Completed:** Task 8.2
+
+**Task 8.2 Outcome:**
+- Reworked `app/api/products/route.ts` to support:
+  - filter params (`gender`, `colors`, `sizes`, `priceRanges`, `conditions`, `subcategories`, `search`)
+  - sort params (`newest`, `price-low`, `price-high`)
+  - page-based pagination (`page`, `limit`) for infinite loading
+  - color facet metadata for sidebar color counts
+- Reworked `app/api/products/[id]/route.ts` to return product details with `relatedProducts`
+- Expanded dummy dataset to 20+ products in `features/products/constants.ts` for realistic pagination/filter coverage
+- Added TanStack Query integration:
+  - `features/products/products.keys.ts`
+  - `features/products/products.queries.ts`
+  - `features/products/services/products.api.ts`
+  - App-level `QueryProvider` wired in `app/[locale]/layout.tsx`
+- Connected catalog UI (`ProductsCatalogClient`) to `useInfiniteQuery` with infinite-scroll loading and loading/error states
+
+**Verification:**
+- `npm run lint` passed (warnings only, no errors)
+- `npm run build` passed
+
+---
+
 ## Phase 1 – Foundation & Configuration Summary
 
 **Status:** ✅ Completed (2025-01-14)
